@@ -50,6 +50,13 @@
       "when": 1795267213429,
       "tag": "0006_add_trade_quality_grade",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795332890950,
+      "tag": "0007_restrict_labor_observation_reads",
+      "breakpoints": true
     }
   ]
 }
