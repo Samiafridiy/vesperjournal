@@ -12,6 +12,10 @@ export const Route = createFileRoute("/forgot-password")({
     meta: [
       { title: "Reset password — Vesper Journal" },
       { name: "description", content: "Reset your Vesper Journal password." },
+      { property: "og:title", content: "Reset password — Vesper Journal" },
+      { property: "og:description", content: "Reset your Vesper Journal password." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ForgotPasswordPage,

@@ -36,6 +36,10 @@ export const Route = createFileRoute("/dashboard")({
     meta: [
       { title: "Overview — Vesper Journal" },
       { name: "description", content: "Your trading performance at a glance." },
+      { property: "og:title", content: "Overview — Vesper Journal" },
+      { property: "og:description", content: "Your trading performance at a glance." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

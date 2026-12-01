@@ -13,6 +13,7 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   AlertDialog,
@@ -33,6 +34,7 @@ import { autoTagsFor, type AutoTag } from "@/lib/auto-tags";
 import { z } from "zod";
 import { ScreenshotGallery, useTradeScreenshots } from "@/components/TradeScreenshots";
 import { TradeAiReview } from "@/components/TradeAiReview";
+import { isTradeQualityGrade, TRADE_QUALITY_GRADES, type TradeQualityGrade } from "@/lib/trade-quality";
 
 export const Route = createFileRoute("/trades")({
   validateSearch: z.object({
@@ -42,6 +44,10 @@ export const Route = createFileRoute("/trades")({
     meta: [
       { title: "Trade history — Vesper Journal" },
       { name: "description", content: "All your logged trades, filterable and searchable." },
+      { property: "og:title", content: "Trade history — Vesper Journal" },
+      { property: "og:description", content: "All your logged trades, filterable and searchable." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -54,6 +60,7 @@ export const Route = createFileRoute("/trades")({
 });
 
 const ALL = "__all";
+const UNGRADED = "__ungraded";
 
 function TradesList() {
   const { trades, loading } = useTrades();
@@ -63,6 +70,7 @@ function TradesList() {
   const [pairF, setPairF] = useState<string>(ALL);
   const [sessionF, setSessionF] = useState<string>(ALL);
   const [resultF, setResultF] = useState<string>(ALL);
+  const [gradeF, setGradeF] = useState<string>(ALL);
   const [selected, setSelected] = useState<Trade | null>(null);
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
@@ -97,6 +105,8 @@ function TradesList() {
       if (pairF !== ALL && t.pair !== pairF) return false;
       if (sessionF !== ALL && t.session !== sessionF) return false;
       if (resultF !== ALL && t.result !== resultF) return false;
+      if (gradeF === UNGRADED && t.trade_grade != null) return false;
+      if (gradeF !== ALL && gradeF !== UNGRADED && t.trade_grade !== gradeF) return false;
       if (dateF) {
         const d = new Date(t.trade_date);
         const y = d.getFullYear();
@@ -107,7 +117,7 @@ function TradesList() {
       if (q && !`${t.pair} ${t.strategy ?? ""} ${t.notes ?? ""}`.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     });
-  }, [trades, q, pairF, sessionF, resultF, dateF]);
+  }, [trades, q, pairF, sessionF, resultF, gradeF, dateF]);
 
   async function deleteTrade(id: string) {
     const { error } = await supabase.from("trades").delete().eq("id", id);
@@ -163,7 +173,7 @@ function TradesList() {
       </header>
 
       {/* Filters */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
         <div className="relative col-span-2 md:col-span-1">
           <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
           <Input
@@ -194,6 +204,14 @@ function TradesList() {
             <SelectItem value="win">Wins</SelectItem>
             <SelectItem value="loss">Losses</SelectItem>
             <SelectItem value="breakeven">Breakeven</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={gradeF} onValueChange={setGradeF}>
+          <SelectTrigger className="bg-surface border-border h-10"><SelectValue placeholder="Grade" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>All grades</SelectItem>
+            {TRADE_QUALITY_GRADES.map((grade) => <SelectItem key={grade} value={grade}>{grade}</SelectItem>)}
+            <SelectItem value={UNGRADED}>Ungraded</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -266,7 +284,10 @@ function TradesList() {
                   <td className="px-5 py-3 text-soft font-mono text-xs">{new Date(t.trade_date).toLocaleDateString()}</td>
                   <td className="px-5 py-3 font-medium">
                     <div className="flex flex-col gap-1.5">
-                      <span>{t.pair}</span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span>{t.pair}</span>
+                        <TradeGradeBadge grade={t.trade_grade} />
+                      </div>
                       <TagChips tags={autoTagsFor(t)} />
                     </div>
                   </td>
@@ -322,7 +343,11 @@ function TradesList() {
             <div className="flex items-start justify-between mb-5">
               <div>
                 <div className="text-xs uppercase tracking-wider text-soft">Trade detail</div>
-                <h3 className="text-2xl font-semibold tracking-tight mt-1">{selected.pair} <span className="text-soft text-base uppercase">{selected.direction}</span></h3>
+                <h3 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight mt-1">
+                  {selected.pair}
+                  <span className="text-soft text-base uppercase">{selected.direction}</span>
+                  <TradeGradeBadge grade={selected.trade_grade} />
+                </h3>
                 <div className="text-xs text-faint mt-1 font-mono">{new Date(selected.trade_date).toLocaleString()}</div>
               </div>
               <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>✕</Button>
@@ -430,5 +455,19 @@ function TagChips({ tags }: { tags: AutoTag[] }) {
         </span>
       ))}
     </div>
+  );
+}
+
+function TradeGradeBadge({ grade }: { grade: string | null }) {
+  if (!isTradeQualityGrade(grade)) return null;
+  const tone = grade === "A+"
+    ? "border-pos/20 bg-pos/10 text-pos"
+    : grade === "B+"
+      ? "border-champagne/20 bg-champagne/10 text-champagne"
+      : "border-neg/20 bg-neg/10 text-neg";
+  return (
+    <Badge aria-label={`Trade quality ${grade}`} className={cn("h-5 rounded-md px-1.5 py-0 text-[10px]", tone)}>
+      {grade}
+    </Badge>
   );
 }

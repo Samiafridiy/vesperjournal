@@ -23,6 +23,10 @@ export const Route = createFileRoute("/login")({
     meta: [
       { title: "Sign in — Vesper Journal" },
       { name: "description", content: "Sign in to your Vesper Journal trading journal." },
+      { property: "og:title", content: "Sign in — Vesper Journal" },
+      { property: "og:description", content: "Sign in to your Vesper Journal trading journal." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: LoginPage,

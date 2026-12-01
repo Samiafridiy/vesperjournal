@@ -25,12 +25,17 @@ import { BehaviorImpact } from "@/components/analytics/BehaviorImpact";
 import { RuleViolationsCard } from "@/components/rules/RuleViolationsCard";
 import { Link } from "@tanstack/react-router";
 import { useDemoMode } from "@/lib/demo-mode";
+import { summarizeTradeQuality } from "@/lib/trade-quality";
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
     meta: [
       { title: "Analytics — Vesper Journal" },
       { name: "description", content: "Smart insights into your trading performance." },
+      { property: "og:title", content: "Analytics — Vesper Journal" },
+      { property: "og:description", content: "Smart insights into your trading performance." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -75,6 +80,8 @@ function Analytics() {
 
   const closed = useMemo(() => trades.filter((t) => t.pnl != null), [trades]);
   const curve = useMemo(() => equityCurve(trades), [trades]);
+  const qualityStats = useMemo(() => summarizeTradeQuality(trades), [trades]);
+  const hasGradedTrades = qualityStats.some((row) => row.tradeCount > 0);
 
   const byPair = useMemo(() => aggregate(closed, (t) => t.pair).sort((a, b) => b.pnl - a.pnl), [closed]);
   const bySession = useMemo(() => aggregate(closed, (t) => t.session).sort((a, b) => b.pnl - a.pnl), [closed]);
@@ -261,6 +268,33 @@ function Analytics() {
         </ChartCard>
       </section>
 
+      <section className="mt-5 surface-card p-6">
+        <h2 className="text-[11px] uppercase tracking-[0.18em] text-faint font-medium mb-4">Performance by trade quality</h2>
+        {!hasGradedTrades ? (
+          <p className="text-soft text-sm">Grade your trades to see how setup quality affects your results.</p>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {qualityStats.map((row) => (
+              <article key={row.grade} className="border-t border-border pt-4 first:border-t-0 first:pt-0 md:border-t-0 md:pt-0 md:border-l md:pl-5 first:md:border-l-0 first:md:pl-0">
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <h3 className="text-sm font-semibold">{row.grade}</h3>
+                  <span className="text-xs text-soft">{row.tradeCount} trade{row.tradeCount === 1 ? "" : "s"}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                  <QualityMetric label="Win rate" value={fmtPct(row.winRate, 0)} />
+                  <QualityMetric
+                    label="Net P&L"
+                    value={fmtMoney(row.netPnl, { sign: true })}
+                    valueClassName={row.netPnl > 0 ? "text-pos" : row.netPnl < 0 ? "text-neg" : "text-soft"}
+                  />
+                  <QualityMetric label="Average R:R" value={row.averageRr == null ? "—" : `1 : ${row.averageRr.toFixed(2)}`} />
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Mistakes table */}
       <section className="mt-5 surface-card p-6">
         <div className="text-[11px] uppercase tracking-[0.18em] text-faint font-medium mb-4">Mistake tags</div>
@@ -346,6 +380,15 @@ function Empty() {
   return (
     <div className="h-full flex items-center justify-center text-sm text-faint">
       No data for this range yet — log a few trades and this chart fills in.
+    </div>
+  );
+}
+
+function QualityMetric({ label, value, valueClassName = "text-foreground" }: { label: string; value: string; valueClassName?: string }) {
+  return (
+    <div>
+      <div className="text-[10px] uppercase tracking-wider text-faint">{label}</div>
+      <div className={`mt-1 text-sm font-mono tabular-nums ${valueClassName}`}>{value}</div>
     </div>
   );
 }

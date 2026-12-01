@@ -32,8 +32,9 @@ import {
 } from "@/lib/trade-utils";
 import { toast } from "sonner";
 import { WINS_WELL, EMOTION_COLORS } from "@/lib/trade-utils";
-import { Loader2, Upload, ArrowLeft, AlertTriangle, BarChart3, Target, ChevronDown, Beaker, ArrowUp, ArrowDown, Check, ChevronUp, TrendingUp, Brain } from "lucide-react";
+import { Loader2, Upload, ArrowLeft, AlertTriangle, BarChart3, Target, ChevronDown, Beaker, ArrowUp, ArrowDown, Check, ChevronUp, TrendingUp, Brain, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TRADE_QUALITY_GRADES, isTradeQualityGrade, type TradeQualityGrade } from "@/lib/trade-quality";
 import { z } from "zod";
 import { useRiskPresets, useTradingAccounts, riskProfileLabel, suggestLotSize } from "@/hooks/use-risk";
 import { useTrades } from "@/hooks/use-trades";
@@ -65,6 +66,10 @@ export const Route = createFileRoute("/trade/new")({
     meta: [
       { title: "New trade — Vesper Journal" },
       { name: "description", content: "Log a new trade with psychology tracking." },
+      { property: "og:title", content: "New trade — Vesper Journal" },
+      { property: "og:description", content: "Log a new trade with psychology tracking." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -108,6 +113,7 @@ function NewTrade() {
   const [mistakes, setMistakes] = useState<string[]>([]);
   const [winsWell, setWinsWell] = useState<string[]>([]);
   const [followedPlan, setFollowedPlan] = useState<boolean | null>(null);
+  const [tradeGrade, setTradeGrade] = useState<TradeQualityGrade | null>(null);
   const [confidence, setConfidence] = useState<number>(5);
   const [shakeKey, setShakeKey] = useState<Record<string, number>>({});
   const [voiceFilled, setVoiceFilled] = useState(false);
@@ -172,6 +178,7 @@ function NewTrade() {
       setEmotionAfter(data.emotion_after ?? undefined);
       setMistakes(data.mistakes ?? []);
       setWinsWell(((data as unknown as { wins_well?: string[] }).wins_well) ?? []);
+      setTradeGrade(isTradeQualityGrade(data.trade_grade) ? data.trade_grade : null);
       const ext = data as unknown as { followed_plan?: boolean | null; confidence?: number | null };
       setFollowedPlan(ext.followed_plan ?? null);
       if (ext.confidence != null) setConfidence(ext.confidence);
@@ -348,6 +355,7 @@ function NewTrade() {
       risk_preset_id: selectedPreset?.id ?? null,
       account_id: selectedAccount?.id ?? null,
       followed_plan: followedPlan,
+      trade_grade: tradeGrade,
       confidence,
       behavior_flags: behaviorFlags,
     };
@@ -601,6 +609,47 @@ function NewTrade() {
               />
             </FormField>
           </div>
+
+          <FormField label="Trade quality">
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Trade quality grade">
+              {TRADE_QUALITY_GRADES.map((grade) => {
+                const selected = tradeGrade === grade;
+                const gradeTone = grade === "A+"
+                  ? "bg-pos/15 border-pos/40 text-pos"
+                  : grade === "B+"
+                    ? "bg-champagne/15 border-champagne/40 text-champagne"
+                    : "bg-neg/15 border-neg/40 text-neg";
+                return (
+                  <Button
+                    key={grade}
+                    type="button"
+                    variant="outline"
+                    aria-pressed={selected}
+                    onClick={() => setTradeGrade((current) => current === grade ? null : grade)}
+                    className={cn(
+                      "h-9 min-w-14 rounded-full px-4",
+                      selected ? gradeTone : "border-border bg-surface-2 text-soft hover:bg-accent",
+                    )}
+                  >
+                    {grade}
+                  </Button>
+                );
+              })}
+              {tradeGrade && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Clear trade quality grade"
+                  onClick={() => setTradeGrade(null)}
+                  className="text-soft"
+                >
+                  <X className="size-3" /> Clear
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-soft">Grade the setup, not the result. A+ = followed every rule, B+ = decent but imperfect, C+ = weak or rule-bending.</p>
+          </FormField>
 
           <SectionTitle>Psychology</SectionTitle>
 

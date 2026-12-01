@@ -22,6 +22,10 @@ export const Route = createFileRoute("/import")({
     meta: [
       { title: "Import trades — Vesper Journal" },
       { name: "description", content: "Auto-journal MT4/MT5 trades, or import CSV/HTML statements." },
+      { property: "og:title", content: "Import trades — Vesper Journal" },
+      { property: "og:description", content: "Auto-journal MT4/MT5 trades, or import CSV/HTML statements." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

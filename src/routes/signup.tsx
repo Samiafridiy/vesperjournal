@@ -23,6 +23,10 @@ export const Route = createFileRoute("/signup")({
     meta: [
       { title: "Create account — Vesper Journal" },
       { name: "description", content: "Create your free Vesper Journal trading journal account." },
+      { property: "og:title", content: "Create account — Vesper Journal" },
+      { property: "og:description", content: "Create your free Vesper Journal trading journal account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SignupPage,

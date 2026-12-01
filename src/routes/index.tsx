@@ -44,6 +44,8 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "AI Trader Score, live coach, mistake alerts, and risk engine — built for funded, live, and learning traders.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Landing,

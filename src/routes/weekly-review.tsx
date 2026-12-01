@@ -17,6 +17,10 @@ export const Route = createFileRoute("/weekly-review")({
     meta: [
       { title: "Weekly Review — Vesper Journal" },
       { name: "description", content: "Structured weekly reflection to compound discipline." },
+      { property: "og:title", content: "Weekly Review — Vesper Journal" },
+      { property: "og:description", content: "Structured weekly reflection to compound discipline." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

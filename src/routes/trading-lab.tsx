@@ -45,6 +45,10 @@ export const Route = createFileRoute("/trading-lab")({
     meta: [
       { title: "Trading Lab — Vesper Journal" },
       { name: "description", content: "Risk Engine: presets, drawdown projections, daily/weekly limits." },
+      { property: "og:title", content: "Trading Lab — Vesper Journal" },
+      { property: "og:description", content: "Risk Engine: presets, drawdown projections, daily/weekly limits." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

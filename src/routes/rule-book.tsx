@@ -19,6 +19,10 @@ export const Route = createFileRoute("/rule-book")({
     meta: [
       { title: "Rule Book — Vesper Journal" },
       { name: "description", content: "Your personal trading rules. Every trade is checked against them." },
+      { property: "og:title", content: "Rule Book — Vesper Journal" },
+      { property: "og:description", content: "Your personal trading rules. Every trade is checked against them." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

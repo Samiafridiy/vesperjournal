@@ -1,5 +1,5 @@
 # Remaining Work
-- [ ] Add an optional trade-quality grade to trades, forms, history, and analytics without changing score calculations.
+- [ ] Finish the optional A+/B+/C+ trade-quality flow in forms, history, and analytics while preserving scores, imports, and voice entry.
 - [ ] Add the approved per-user tag manager, keeping stable tag identities and existing scoring behavior.
 - [ ] Exclude breakeven trades from Analytics win-rate denominators.
 - [ ] Sort Live News by newest first, replace the stale economy feed, and disclose fallback sources.

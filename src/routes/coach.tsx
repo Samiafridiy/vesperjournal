@@ -168,6 +168,10 @@ export const Route = createFileRoute("/coach")({
     meta: [
       { title: "Vesper — AI Trading Coach" },
       { name: "description", content: "Chat with Vesper, your AI trading coach." },
+      { property: "og:title", content: "Vesper — AI Trading Coach" },
+      { property: "og:description", content: "Chat with Vesper, your AI trading coach." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

@@ -74,6 +74,7 @@ export const DEMO_TRADES: Trade[] = (() => {
       notes: win
         ? "Clean setup, waited for the retest before entering."
         : "Entered early without confirmation — cut it at the stop.",
+      trade_grade: null,
       screenshot_url: null,
       trade_date: d.toISOString(),
       created_at: d.toISOString(),
