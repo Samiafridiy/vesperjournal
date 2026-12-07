@@ -34,7 +34,7 @@ import { autoTagsFor, type AutoTag } from "@/lib/auto-tags";
 import { z } from "zod";
 import { ScreenshotGallery, useTradeScreenshots } from "@/components/TradeScreenshots";
 import { TradeAiReview } from "@/components/TradeAiReview";
-import { isTradeQualityGrade, TRADE_QUALITY_GRADES, type TradeQualityGrade } from "@/lib/trade-quality";
+import { isTradeQualityGrade, TRADE_QUALITY_GRADES } from "@/lib/trade-quality";
 
 export const Route = createFileRoute("/trades")({
   validateSearch: z.object({
@@ -343,12 +343,14 @@ function TradesList() {
             <div className="flex items-start justify-between mb-5">
               <div>
                 <div className="text-xs uppercase tracking-wider text-soft">Trade detail</div>
-                <h3 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight mt-1">
+                <h3 className="text-2xl font-semibold tracking-tight mt-1">
                   {selected.pair}
                   <span className="text-soft text-base uppercase">{selected.direction}</span>
-                  <TradeGradeBadge grade={selected.trade_grade} />
                 </h3>
-                <div className="text-xs text-faint mt-1 font-mono">{new Date(selected.trade_date).toLocaleString()}</div>
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <div className="text-xs text-faint font-mono">{new Date(selected.trade_date).toLocaleString()}</div>
+                  <TradeGradeBadge grade={selected.trade_grade} />
+                </div>
               </div>
               <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>✕</Button>
             </div>
