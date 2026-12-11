@@ -606,6 +606,7 @@ export type Database = {
           session: string | null
           stop_loss: number | null
           strategy: string | null
+          strategy_tag_ids: string[]
           take_profit: number | null
           trade_date: string
           trade_grade: string | null
@@ -638,6 +639,7 @@ export type Database = {
           session?: string | null
           stop_loss?: number | null
           strategy?: string | null
+          strategy_tag_ids?: string[]
           take_profit?: number | null
           trade_date?: string
           trade_grade?: string | null
@@ -669,6 +671,7 @@ export type Database = {
           session?: string | null
           stop_loss?: number | null
           strategy?: string | null
+          strategy_tag_ids?: string[]
           take_profit?: number | null
           trade_date?: string
           trade_grade?: string | null
@@ -753,6 +756,34 @@ export type Database = {
           created_at?: string
           id?: string
           text?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_strategy_tags: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
           updated_at?: string
           user_id?: string
         }
